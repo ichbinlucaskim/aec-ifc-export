@@ -71,11 +71,20 @@ def create_owner_history(model: ifcopenshell.file) -> ifcopenshell.entity_instan
         application_full_name=APPLICATION_NAME,
         application_identifier=APPLICATION_NAME,
     )
+    # IfcOwnerHistory WHERE rule (CorrectChangeAction): ChangeAction=ADDED requires
+    # LastModifiedDate to exist. Set it (and its modifying agents) to the creation
+    # values so the record is internally consistent. CreationDate was already a
+    # wall-clock timestamp, so mirroring it into LastModifiedDate adds no new source
+    # of nondeterminism.
+    timestamp = int(time.time())
     return model.createIfcOwnerHistory(
         OwningUser=user,
         OwningApplication=application,
         ChangeAction="ADDED",
-        CreationDate=int(time.time()),
+        CreationDate=timestamp,
+        LastModifiedDate=timestamp,
+        LastModifyingUser=user,
+        LastModifyingApplication=application,
     )
 
 
