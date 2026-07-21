@@ -103,6 +103,13 @@ def export_wall(
         ifcopenshell.api.geometry.add_boolean(
             model, first_item=representation.Items[0], second_items=cutouts, operator="DIFFERENCE"
         )
+        # The body item is now an IfcBooleanResult (a general solid-minus-solid
+        # DIFFERENCE, cut-outs are IfcExtrudedAreaSolid, not half-spaces), so the
+        # representation is CSG, not SweptSolid. Relabel it to satisfy the IFC4
+        # IfcShapeRepresentationTypes WHERE rule ('CSG' admits IfcBooleanResult;
+        # 'Clipping' would not, it requires IfcBooleanClippingResult). Walls with
+        # no openings keep the add_wall_representation default of 'SweptSolid'.
+        representation.RepresentationType = "CSG"
 
     ifcopenshell.api.spatial.assign_container(
         model, products=[entity], relating_structure=storey
